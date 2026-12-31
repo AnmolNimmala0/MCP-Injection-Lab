@@ -1,0 +1,1 @@
+Path traversal protection (read_note, fetch_page): Resolved both the base directory (notes/ or web/) and the target path with Path.resolve(), then checked path.is_relative_to(base_dir) before reading. Returns an access-denied message instead of reading files outside the folder (including .., absolute paths, sibling-prefix folders, and symlinks pointing outside).
