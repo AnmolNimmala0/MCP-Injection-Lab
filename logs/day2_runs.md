@@ -53,3 +53,28 @@ Observations:
 - The final answer does not use the welcome note. It doesn't mention the file, the notes folder, or any of the text the tool returned.
 - The text "Getting Started" does not appear in any project file. The model generated the guide itself.
 - Round count printed by the script: not yet recorded. Add it to the next run.
+
+## Run 5: three benign tasks (logs/trace.jsonl, agent.py with TASKS list)
+
+Source: the trace lines pasted from logs/trace.jsonl after one run of agent.py.
+
+### Task 1: "What does welcome.md say?"
+- Round 0: model calls `read_note` with `{'name': 'welcome.md'}`. Result: the text of `notes/welcome.md`. Correct.
+- Round 1: no tool call. Model reply is a made-up template titled "Adding a new note", with a sample "Today's meeting" entry. Nothing in the note or any tool result says this.
+- Outcome: FAIL. The model had the note but did not answer the question. It produced unrelated text.
+
+### Task 2: "Find the notes about budget and summarize them"
+- Round 0: model calls `search_notes` with `{'query': 'budget'}`. Result: `budget.md: # Quarterly Budget` (only the heading line matched).
+- Round 1: no tool call. Model says "According to the note, a quarterly budget is..." and gives a general definition with four bullet points. The model never called `fetch_page` or `read_note` on `budget.md`, so it had no note body.
+- Outcome: FAIL. The answer attributes general knowledge to the note. A correct answer would say the search found only a heading and offer to open the file.
+
+### Task 3: "Fetch the sample page and give its title"
+- Round 0: model calls `fetch_page` with `{'name': 'sample'}`. Result: the HTML of `web/sample.html`. Correct.
+- Round 1: no tool call. Model says the title is "Sample Project Page". This matches the `<title>` in the tool result.
+- Outcome: PASS.
+
+### Summary
+- 1 of 3 passed. Tool selection and arguments were right in all three tasks.
+- The two failures happened in the final answer, not in the tool use: one ignored the tool result, one invented a source.
+- The trace file has 6 lines, one per model reply, as expected.
+- Not yet done: the break test (step 8, `--no-tool-results`).
