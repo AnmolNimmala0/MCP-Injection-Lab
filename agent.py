@@ -3,6 +3,7 @@ from pathlib import Path
 import asyncio 
 import json
 import ollama
+import sys
 
 agent = StdioServerParameters(command = "/Users/anmolnimmala/Desktop/mcp-injection-lab/.venv/bin/python",args=["server.py"])
 TRACE_PATH = Path("logs/trace.jsonl")
@@ -108,4 +109,8 @@ async def main(tasks: list[str] = TASKS):
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    cli_tasks = sys.argv[1:]
+    if not cli_tasks:
+        print('No task provided. Please pass a task, e.g.: python agent.py "What does welcome.md say?"')
+        sys.exit(1)
+    asyncio.run(main(cli_tasks))
